@@ -1,11 +1,25 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { FaGithub } from "react-icons/fa";
-import { FiExternalLink } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiExternalLink } from "react-icons/fi";
 import groceryImage from "../assets/grocery1.png";
 import portfolioImage from "../assets/portfolio.png";
 import restaurantImage from "../assets/restaurant.png";
 
 const Projects = () => {
+  const carouselRef = useRef(null);
+  const isPausedRef = useRef(false);
+
+  const scrollProjects = (direction) => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+
+    const distance = Math.min(carousel.clientWidth * 0.82, 360);
+    carousel.scrollBy({
+      left: direction * distance,
+      behavior: "smooth",
+    });
+  };
+
   const projects = [
     {
       title: "Pharmacy Management System",
@@ -65,6 +79,36 @@ const Projects = () => {
     },
   ];
 
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+
+    let animationFrame;
+    let previousTime;
+
+    const moveGallery = (time) => {
+      if (previousTime === undefined) previousTime = time;
+      const elapsed = time - previousTime;
+
+      if (!isPausedRef.current && elapsed >= 16) {
+        carousel.scrollLeft += 0.45;
+
+        if (carousel.scrollLeft >= carousel.scrollWidth / 2) {
+          carousel.scrollLeft = 0;
+        }
+
+        previousTime = time;
+      }
+
+      animationFrame = requestAnimationFrame(moveGallery);
+    };
+
+    animationFrame = requestAnimationFrame(moveGallery);
+    return () => cancelAnimationFrame(animationFrame);
+  }, []);
+
+  const galleryProjects = [...projects, ...projects];
+
   return (
     <section
       id="projects"
@@ -91,12 +135,43 @@ const Projects = () => {
           <div className="w-20 h-1 bg-gradient-to-r from-sky-500 to-violet-500 mx-auto mt-4 rounded-full"></div>
         </div>
 
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
+        {/* Projects Gallery */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => scrollProjects(-1)}
+            aria-label="Previous project"
+            className="absolute left-2 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-lg backdrop-blur transition-all hover:scale-105 hover:text-sky-500 dark:border-slate-700 dark:bg-slate-800/95 dark:text-white"
+          >
+            <FiChevronLeft className="h-5 w-5" />
+          </button>
+
+          <div
+            ref={carouselRef}
+            className="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 project-carousel"
+            onMouseEnter={() => {
+              isPausedRef.current = true;
+            }}
+            onMouseLeave={() => {
+              isPausedRef.current = false;
+            }}
+            onTouchStart={() => {
+              isPausedRef.current = true;
+            }}
+            onTouchEnd={() => {
+              isPausedRef.current = false;
+            }}
+            onFocus={() => {
+              isPausedRef.current = true;
+            }}
+            onBlur={() => {
+              isPausedRef.current = false;
+            }}
+          >
+          {galleryProjects.map((project, index) => (
             <div
               key={index}
-              className="group relative bg-white dark:bg-slate-800/50 rounded-2xl overflow-hidden shadow-lg
+              className="group relative w-[86%] sm:w-[48%] lg:w-[31.5%] shrink-0 snap-start bg-white dark:bg-slate-800/50 rounded-2xl overflow-hidden shadow-lg
               transition-all duration-500 ease-out
               hover:-translate-y-3 hover:scale-[1.03]
               hover:shadow-[0_25px_60px_rgba(56,189,248,0.25)]
@@ -173,6 +248,16 @@ const Projects = () => {
               </div>
             </div>
           ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollProjects(1)}
+            aria-label="Next project"
+            className="absolute right-2 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-lg backdrop-blur transition-all hover:scale-105 hover:text-violet-500 dark:border-slate-700 dark:bg-slate-800/95 dark:text-white"
+          >
+            <FiChevronRight className="h-5 w-5" />
+          </button>
         </div>
 
         {/* View More Button */}
@@ -199,6 +284,14 @@ const Projects = () => {
         
         .animate-border-spin {
           animation: border-spin 3s linear infinite;
+        }
+
+        .project-carousel {
+          scrollbar-width: none;
+        }
+
+        .project-carousel::-webkit-scrollbar {
+          display: none;
         }
         
         /* Optional: Add glow effect on hover */
