@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { FaGithub } from "react-icons/fa";
 import { FiChevronLeft, FiChevronRight, FiExternalLink } from "react-icons/fi";
 import groceryImage from "../assets/grocery1.png";
@@ -88,16 +88,15 @@ const Projects = () => {
 
     const moveGallery = (time) => {
       if (previousTime === undefined) previousTime = time;
-      const elapsed = time - previousTime;
+      const elapsed = Math.min(time - previousTime, 50);
+      previousTime = time;
 
-      if (!isPausedRef.current && elapsed >= 16) {
-        carousel.scrollLeft += 0.45;
+      if (!isPausedRef.current) {
+        carousel.scrollLeft += elapsed * 0.03;
 
         if (carousel.scrollLeft >= carousel.scrollWidth / 2) {
-          carousel.scrollLeft = 0;
+          carousel.scrollLeft -= carousel.scrollWidth / 2;
         }
-
-        previousTime = time;
       }
 
       animationFrame = requestAnimationFrame(moveGallery);
@@ -106,8 +105,6 @@ const Projects = () => {
     animationFrame = requestAnimationFrame(moveGallery);
     return () => cancelAnimationFrame(animationFrame);
   }, []);
-
-  const galleryProjects = [...projects, ...projects];
 
   return (
     <section
@@ -148,11 +145,11 @@ const Projects = () => {
 
           <div
             ref={carouselRef}
-            className="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 project-carousel"
-            onMouseEnter={() => {
+            className="flex overflow-x-auto pb-4 project-carousel"
+            onPointerEnter={() => {
               isPausedRef.current = true;
             }}
-            onMouseLeave={() => {
+            onPointerLeave={() => {
               isPausedRef.current = false;
             }}
             onTouchStart={() => {
@@ -161,17 +158,25 @@ const Projects = () => {
             onTouchEnd={() => {
               isPausedRef.current = false;
             }}
-            onFocus={() => {
+            onFocusCapture={() => {
               isPausedRef.current = true;
             }}
-            onBlur={() => {
-              isPausedRef.current = false;
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                isPausedRef.current = false;
+              }
             }}
           >
-          {galleryProjects.map((project, index) => (
+            {[0, 1].map((group) => (
+              <div
+                key={group}
+                className="flex shrink-0 gap-6 pr-6"
+                aria-hidden={group === 1}
+              >
+                {projects.map((project, index) => (
             <div
-              key={index}
-              className="group relative w-[86%] sm:w-[48%] lg:w-[31.5%] shrink-0 snap-start bg-white dark:bg-slate-800/50 rounded-2xl overflow-hidden shadow-lg
+              key={`${group}-${index}`}
+              className="group relative w-[86vw] max-w-[360px] sm:w-[48vw] sm:max-w-none lg:w-[31.5vw] lg:max-w-[360px] shrink-0 bg-white dark:bg-slate-800/50 rounded-2xl overflow-hidden shadow-lg
               transition-all duration-500 ease-out
               hover:-translate-y-3 hover:scale-[1.03]
               hover:shadow-[0_25px_60px_rgba(56,189,248,0.25)]
@@ -247,7 +252,9 @@ const Projects = () => {
                 </div>
               </div>
             </div>
-          ))}
+                ))}
+              </div>
+            ))}
           </div>
 
           <button
@@ -288,6 +295,7 @@ const Projects = () => {
 
         .project-carousel {
           scrollbar-width: none;
+          scroll-behavior: auto !important;
         }
 
         .project-carousel::-webkit-scrollbar {
