@@ -91,8 +91,8 @@ const Contact = () => {
     {
       icon: Phone,
       label: "Phone",
-      value: "+251 973 769 266",
-      link: "tel:+251973769266",
+      value: "+251 980808525",
+      link: "tel:+251980808525",
       color: "from-violet-500 to-purple-500",
       delay: 0.2
     }

@@ -1,13 +1,27 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import { FaGithub } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
 import groceryImage from "../assets/grocery1.png";
 import portfolioImage from "../assets/portfolio.png";
-import manageImage from "../assets/manage.png";
 import restaurantImage from "../assets/restaurant.png";
 
 const Projects = () => {
   const projects = [
+    {
+      title: "Pharmacy Management System",
+      description:
+        "A desktop pharmacy management application for managing medicines, purchases, sales, expenses, and inventory. It includes role-based authentication for administrators and sellers, sales tracking, low-stock monitoring, offline-first operation, and synchronization with an online MongoDB database.",
+      tech: [
+        "React",
+        "Electron",
+        "Node.js",
+        "Express",
+        "MongoDB",
+      ],
+      github: null,
+      live: null,
+      image: "/pharmacy.png",
+    },
     {
       title: "Modern Restaurant Management Platform",
       description:
@@ -128,27 +142,33 @@ const Projects = () => {
                   </div>
 
                   {/* Buttons */}
-                  <div className="flex gap-3 pt-2">
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/btn flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-sm transition-all duration-300 hover:bg-slate-200 dark:hover:bg-slate-600 hover:shadow-md hover:-translate-y-0.5"
-                    >
-                      <FaGithub className="w-4 h-4 transition-transform duration-300 group-hover/btn:rotate-12" />
-                      <span>Code</span>
-                    </a>
+                  {(project.github || project.live) && (
+                    <div className="flex gap-3 pt-2">
+                      {project.github && (
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group/btn flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-sm transition-all duration-300 hover:bg-slate-200 dark:hover:bg-slate-600 hover:shadow-md hover:-translate-y-0.5"
+                        >
+                          <FaGithub className="w-4 h-4 transition-transform duration-300 group-hover/btn:rotate-12" />
+                          <span>Code</span>
+                        </a>
+                      )}
 
-                    <a
-                      href={project.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/btn flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-violet-500 text-white font-medium text-sm transition-all duration-300 hover:shadow-lg hover:shadow-sky-500/25 hover:-translate-y-0.5"
-                    >
-                      <FiExternalLink className="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-                      <span>Live</span>
-                    </a>
-                  </div>
+                      {project.live && (
+                        <a
+                          href={project.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group/btn flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-violet-500 text-white font-medium text-sm transition-all duration-300 hover:shadow-lg hover:shadow-sky-500/25 hover:-translate-y-0.5"
+                        >
+                          <FiExternalLink className="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                          <span>Live</span>
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
