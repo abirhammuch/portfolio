@@ -33,7 +33,7 @@ const Projects = () => {
         "MongoDB",
       ],
       github: null,
-      live: null,
+      live: "https://pharmacymgt-nine.vercel.app",
       image: "/pharmacy.png",
     },
     {
@@ -49,6 +49,7 @@ const Projects = () => {
         "stripe",
       ],
       github: "https://github.com/abirhammuch/Restaurant-APP",
+      showCode: false,
       live: "https://restaurant-app-zq6o.vercel.app/",
       image: restaurantImage,
     },
@@ -65,6 +66,7 @@ const Projects = () => {
         "stripe",
       ],
       github: "https://github.com/abirhammuch/grocery",
+      showCode: false,
       live: "https://grocery-gray-psi.vercel.app/",
       image: groceryImage,
     },
@@ -74,6 +76,7 @@ const Projects = () => {
         "Full-stack portfolio website built with React frontend and Node.js backend. Features project showcase, blog functionality, and contact form with email integration.",
       tech: ["React", "Tailwind CSS", "node.js", "Express"],
       github: "https://github.com/abirhammuch/portfolio",
+      showCode: true,
       live: "https://abirhamportfolio.vercel.app/",
       image: portfolioImage,
     },
@@ -222,9 +225,9 @@ const Projects = () => {
                   </div>
 
                   {/* Buttons */}
-                  {(project.github || project.live) && (
+                  {(project.showCode && project.github) || project.live ? (
                     <div className="flex gap-3 pt-2">
-                      {project.github && (
+                      {project.showCode && project.github && (
                         <a
                           href={project.github}
                           target="_blank"
@@ -248,7 +251,7 @@ const Projects = () => {
                         </a>
                       )}
                     </div>
-                  )}
+                  ) : null}
                 </div>
               </div>
             </div>
