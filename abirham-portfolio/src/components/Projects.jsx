@@ -95,7 +95,7 @@ const Projects = () => {
       previousTime = time;
 
       if (!isPausedRef.current) {
-        carousel.scrollLeft += elapsed * 0.01;
+        carousel.scrollLeft += elapsed * 0.015;
 
         if (carousel.scrollLeft >= carousel.scrollWidth / 2) {
           carousel.scrollLeft -= carousel.scrollWidth / 2;
@@ -149,12 +149,6 @@ const Projects = () => {
           <div
             ref={carouselRef}
             className="flex overflow-x-auto pb-4 project-carousel"
-            onPointerEnter={() => {
-              isPausedRef.current = true;
-            }}
-            onPointerLeave={() => {
-              isPausedRef.current = false;
-            }}
             onTouchStart={() => {
               isPausedRef.current = true;
             }}
