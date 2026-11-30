@@ -95,7 +95,7 @@ const Projects = () => {
       previousTime = time;
 
       if (!isPausedRef.current) {
-        carousel.scrollLeft += elapsed * 0.03;
+        carousel.scrollLeft += elapsed * 0.01;
 
         if (carousel.scrollLeft >= carousel.scrollWidth / 2) {
           carousel.scrollLeft -= carousel.scrollWidth / 2;
