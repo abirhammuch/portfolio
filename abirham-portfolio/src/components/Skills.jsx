@@ -40,7 +40,7 @@ const Skills = () => {
     hidden: {},
     show: {
       transition: {
-        staggerChildren: 0.2
+        staggerChildren: 0.15
       }
     }
   };
@@ -104,7 +104,7 @@ const Skills = () => {
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.45 }}
           viewport={{ once: true, threshold: 0.2 }}
           className="text-center mb-12"
         >
@@ -133,11 +133,11 @@ const Skills = () => {
               key={idx}
               variants={item}
               whileHover={{ scale: 1.05, y: -10 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.2 }}
               className="relative group"
             >
               {/* Glow Effect on Hover */}
-              <div className="absolute inset-0 bg-gradient-to-r from-sky-500 to-violet-500 rounded-2xl blur-xl opacity-0 group-hover:opacity-40 transition duration-500"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-sky-500 to-violet-500 rounded-2xl blur-xl opacity-0 group-hover:opacity-40 transition duration-400"></div>
 
               {/* Card */}
               <div className="relative bg-white dark:bg-slate-800/50 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg hover:shadow-xl transition-all duration-300">
@@ -146,7 +146,7 @@ const Skills = () => {
                 <div className="flex items-center gap-3 mb-6 pb-2 border-b border-slate-200 dark:border-slate-700">
                   <motion.div
                     animate={{ y: [0, -4, 0] }}
-                    transition={{ duration: 2, repeat: Infinity }}
+                    transition={{ duration: 1.5, repeat: Infinity }}
                     whileHover={{ scale: 1.2, rotate: 10 }}
                     className={`p-2 rounded-lg bg-gradient-to-r ${category.gradient}`}
                   >
@@ -164,7 +164,7 @@ const Skills = () => {
                       key={i}
                       initial={{ opacity: 0, x: -20 }}
                       animate={isVisible ? { opacity: 1, x: 0 } : {}}
-                      transition={{ delay: i * 0.1, duration: 0.4 }}
+                      transition={{ delay: i * 0.075, duration: 0.3 }}
                       whileHover={{ x: 8 }}
                       className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-all duration-300"
                     >

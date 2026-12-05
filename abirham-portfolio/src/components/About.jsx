@@ -23,7 +23,7 @@ const About = () => {
   }, []);
 
   const itemClass = (delay = "0ms") =>
-    `transition-all duration-700 ease-out will-change-transform
+    `transition-all duration-500 ease-out will-change-transform
      ${isVisible
         ? "opacity-100 translate-y-0 blur-0"
         : "opacity-0 translate-y-10 blur-sm"}
@@ -66,7 +66,7 @@ const About = () => {
           {/* Right Card */}
           <div
             className={`bg-slate-100 dark:bg-slate-800/50 rounded-2xl p-6 backdrop-blur-sm
-            transition-all duration-700 ${itemClass("300ms")}`}
+            transition-all duration-500 ${itemClass("300ms")}`}
           >
             <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
               <span className="text-sky-500">✦</span> Quick Facts

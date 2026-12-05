@@ -50,8 +50,8 @@ const Hero = () => {
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
           radius: Math.random() * 2 + 1,
-          speedX: (Math.random() - 0.5) * 0.5,
-          speedY: (Math.random() - 0.5) * 0.3,
+          speedX: (Math.random() - 0.5) * 0.65,
+          speedY: (Math.random() - 0.5) * 0.4,
           color: `rgba(56, 189, 248, ${Math.random() * 0.5 + 0.2})`,
         });
       }
@@ -108,18 +108,18 @@ const Hero = () => {
     if (isDeleting) {
       if (text.length > 0) {
         setText(currentFullText.substring(0, text.length - 1));
-        setDelta(50);
+        setDelta(35);
       } else {
         setIsDeleting(false);
         setCurrentRole((prev) => (prev + 1) % roles.length);
-        setDelta(150);
+        setDelta(100);
       }
     } else {
       if (text.length < currentFullText.length) {
         setText(currentFullText.substring(0, text.length + 1));
-        setDelta(150);
+        setDelta(100);
       } else {
-        setDelta(2000);
+        setDelta(1400);
         setIsDeleting(true);
       }
     }

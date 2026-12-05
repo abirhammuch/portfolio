@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       animation: {
-        float: "float 4s ease-in-out infinite",
+        float: "float 3.2s ease-in-out infinite",
       },
       keyframes: {
         float: {

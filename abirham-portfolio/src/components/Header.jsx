@@ -198,7 +198,7 @@ const Header = () => {
           to { transform: translateX(0); }
         }
         .animate-slide-in {
-          animation: slide-in 0.3s ease-out;
+          animation: slide-in 0.25s ease-out;
         }
       `}</style>
     </>

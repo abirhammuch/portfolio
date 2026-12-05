@@ -95,7 +95,7 @@ const Projects = () => {
       previousTime = time;
 
       if (!isPausedRef.current) {
-        carousel.scrollLeft += elapsed * 0.015;
+        carousel.scrollLeft += elapsed * 0.019;
 
         if (carousel.scrollLeft >= carousel.scrollWidth / 2) {
           carousel.scrollLeft -= carousel.scrollWidth / 2;
@@ -180,7 +180,7 @@ const Projects = () => {
               hover:rotate-[0.3deg]"
             >
               {/* Animated Border Gradient */}
-              <div className="absolute inset-0 rounded-2xl p-[2px] bg-gradient-to-r from-sky-500 via-violet-500 to-fuchsia-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-0">
+              <div className="absolute inset-0 rounded-2xl p-[2px] bg-gradient-to-r from-sky-500 via-violet-500 to-fuchsia-500 opacity-0 group-hover:opacity-100 transition-opacity duration-400 z-0">
                 <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-sky-500 via-violet-500 to-fuchsia-500 animate-border-spin"></div>
               </div>
               
@@ -191,7 +191,7 @@ const Projects = () => {
                   <img
                     src={project.image}
                     alt={project.title}
-                    className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-110"
+                    className="w-full h-full object-cover transition-all duration-600 group-hover:scale-110 group-hover:brightness-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
@@ -287,7 +287,7 @@ const Projects = () => {
         }
         
         .animate-border-spin {
-          animation: border-spin 3s linear infinite;
+          animation: border-spin 2.5s linear infinite;
         }
 
         .project-carousel {
