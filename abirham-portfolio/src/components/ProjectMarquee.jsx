@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FaGithub } from "react-icons/fa";
 import {
   FiChevronLeft,
   FiChevronRight,
-  FiExternalLink,
   FiLayers,
   FiMove,
   FiPause,
   FiPlay,
 } from "react-icons/fi";
+import ProjectDetailsModal from "./ProjectDetailsModal";
 
 const AUTO_PLAY_INTERVAL = 4000;
 const INACTIVITY_RESUME_DELAY = 5000;
@@ -24,7 +23,6 @@ const ProjectMarquee = ({ projects }) => {
   const viewportRef = useRef(null);
   const setRefs = useRef([]);
   const hoverRef = useRef(false);
-  const focusRef = useRef(false);
   const draggingRef = useRef(false);
   const hasDraggedRef = useRef(false);
   const manualUntilRef = useRef(0);
@@ -35,6 +33,7 @@ const ProjectMarquee = ({ projects }) => {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [autoPlay, setAutoPlay] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedProject, setSelectedProject] = useState(null);
 
   const scheduleManualPause = useCallback(() => {
     manualUntilRef.current = Date.now() + INACTIVITY_RESUME_DELAY;
@@ -121,7 +120,6 @@ const ProjectMarquee = ({ projects }) => {
     const intervalId = window.setInterval(() => {
       const canAutoPlay =
         !hoverRef.current &&
-        !focusRef.current &&
         !draggingRef.current &&
         Date.now() >= manualUntilRef.current;
 
@@ -173,7 +171,15 @@ const ProjectMarquee = ({ projects }) => {
     if (!viewport) return undefined;
 
     const handlePointerDown = (event) => {
-      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      if (
+        event.pointerType !== "mouse" ||
+        event.button !== 0 ||
+        event.target.closest(
+          "a, button, input, select, textarea, [contenteditable='true']",
+        )
+      ) {
+        return;
+      }
 
       draggingRef.current = true;
       hasDraggedRef.current = false;
@@ -232,18 +238,14 @@ const ProjectMarquee = ({ projects }) => {
     scheduleManualPause();
   };
 
-  const handleFocusCapture = () => {
-    focusRef.current = true;
-  };
-
   const handleBlurCapture = (event) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
-      focusRef.current = false;
       scheduleManualPause();
     }
   };
 
   const handleClickCapture = (event) => {
+    scheduleManualPause();
     if (hasDraggedRef.current) {
       event.preventDefault();
       event.stopPropagation();
@@ -257,7 +259,7 @@ const ProjectMarquee = ({ projects }) => {
         className="project-marquee"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        onFocusCapture={handleFocusCapture}
+        onFocusCapture={scheduleManualPause}
         onBlurCapture={handleBlurCapture}
       >
         <div className="mb-6 flex justify-end">
@@ -314,6 +316,8 @@ const ProjectMarquee = ({ projects }) => {
             dragging ? "cursor-grabbing" : "cursor-grab"
           }`}
           aria-label="Featured projects carousel"
+          aria-roledescription="carousel"
+          role="region"
           tabIndex={0}
         >
           <div className="flex w-max">
@@ -330,13 +334,13 @@ const ProjectMarquee = ({ projects }) => {
                 {projects.map((project) => (
                   <article
                     data-project-card
-                    key={`${setIndex}-${project.title}`}
+                    key={`${setIndex}-${project.id}`}
                     className="group flex w-[100cqw] shrink-0 select-none flex-col overflow-hidden rounded-[1.4rem] border border-indigo-300/15 bg-gradient-to-br from-[#17182f] to-[#111326] p-2 shadow-[0_14px_45px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/40 hover:shadow-[0_20px_50px_rgba(124,58,237,0.18)] md:w-[calc((100cqw-1.5rem)/2)] lg:w-[calc((100cqw-3rem)/3)]"
                   >
                     <div className="relative h-48 overflow-hidden rounded-xl bg-slate-900">
-                      {project.live ? (
+                      {project.liveUrl ? (
                         <a
-                          href={project.live}
+                          href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           draggable="false"
@@ -368,9 +372,9 @@ const ProjectMarquee = ({ projects }) => {
                         </span>
                         <div className="min-w-0">
                           <h3 className="text-lg font-bold leading-snug text-slate-100">
-                            {project.live ? (
+                            {project.liveUrl ? (
                               <a
-                                href={project.live}
+                                href={project.liveUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 draggable="false"
@@ -383,42 +387,14 @@ const ProjectMarquee = ({ projects }) => {
                             )}
                           </h3>
                           <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-400">
-                            {project.description}
+                            {project.shortDescription}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-                        {(project.showCode && project.github) || project.live ? (
-                          <div className="flex flex-wrap gap-2">
-                            {project.showCode && project.github && (
-                              <a
-                                href={project.github}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                draggable="false"
-                                className="inline-flex items-center gap-2 rounded-full border border-violet-500/70 px-4 py-2 text-sm font-semibold text-violet-300 transition hover:bg-violet-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
-                              >
-                                <FaGithub className="h-4 w-4" />
-                                Code
-                              </a>
-                            )}
-                            {project.live && (
-                              <a
-                                href={project.live}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                draggable="false"
-                                className="inline-flex items-center gap-2 rounded-full border border-violet-500/70 px-4 py-2 text-sm font-semibold text-violet-300 transition hover:bg-violet-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
-                              >
-                                View Project
-                                <FiExternalLink className="h-4 w-4" />
-                              </a>
-                            )}
-                          </div>
-                        ) : null}
+                      <div className="mt-auto pt-5">
                         <div className="flex flex-wrap gap-2">
-                          {project.tech.slice(0, 3).map((tech) => (
+                          {project.technologies.slice(0, 3).map((tech) => (
                             <span
                               key={tech}
                               className="rounded-full border border-white/5 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-slate-300"
@@ -426,12 +402,24 @@ const ProjectMarquee = ({ projects }) => {
                               {tech}
                             </span>
                           ))}
-                          {project.tech.length > 3 && (
+                          {project.technologies.length > 3 && (
                             <span className="rounded-full border border-white/5 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-slate-400">
-                              +{project.tech.length - 3}
+                              +{project.technologies.length - 3}
                             </span>
                           )}
                         </div>
+                        <button
+                          type="button"
+                          draggable="false"
+                          onClick={() => setSelectedProject(project)}
+                          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-300/25 bg-gradient-to-r from-violet-500/10 to-indigo-500/10 px-4 py-2.5 text-sm font-semibold text-violet-100 transition hover:border-violet-300/55 hover:from-violet-500/20 hover:to-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                        >
+                          View Details
+                          <FiChevronRight
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          />
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -444,7 +432,7 @@ const ProjectMarquee = ({ projects }) => {
         <div className="mt-5 flex items-center justify-center gap-2">
           {projects.map((project, index) => (
             <button
-              key={project.title}
+              key={project.id}
               type="button"
               aria-label={`Show project ${index + 1}: ${project.title}`}
               aria-current={activeIndex === index ? "true" : undefined}
@@ -478,6 +466,10 @@ const ProjectMarquee = ({ projects }) => {
           </div>
         </div>
       </div>
+      <ProjectDetailsModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </div>
   );
 };
