@@ -6,16 +6,6 @@ import ProjectMarquee from "./ProjectMarquee";
 
 const projects = [
   {
-    title: "FOREVER Fashion E-Commerce",
-    description:
-      "A modern fashion e-commerce storefront with responsive product discovery, collection browsing, cart and account experiences, and a polished shopping interface.",
-    tech: ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS"],
-    github: null,
-    showCode: false,
-    live: "https://forever-rouge-eight.vercel.app/",
-    image: ecommerceImage,
-  },
-  {
     title: "Pharmacy Management System",
     description:
       "A desktop pharmacy management application for managing medicines, purchases, sales, expenses, and inventory. It includes role-based authentication for administrators and sellers, sales tracking, low-stock monitoring, offline-first operation, and synchronization with an online MongoDB database.",
@@ -40,6 +30,16 @@ const projects = [
     showCode: false,
     live: "https://restaurant-app-zq6o.vercel.app/",
     image: restaurantImage,
+  },
+  {
+    title: "FOREVER Fashion E-Commerce",
+    description:
+      "A modern fashion e-commerce storefront with responsive product discovery, collection browsing, cart and account experiences, and a polished shopping interface.",
+    tech: ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS"],
+    github: null,
+    showCode: false,
+    live: "https://forever-rouge-eight.vercel.app/",
+    image: ecommerceImage,
   },
   {
     title: "Modern Grocery Shopping Platform",
