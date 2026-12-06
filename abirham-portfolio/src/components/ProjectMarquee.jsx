@@ -1,10 +1,65 @@
+import { useEffect, useRef } from "react";
 import { FaGithub } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
 
-const ProjectMarquee = ({ projects }) => (
-  <div className="mx-auto max-w-6xl px-6">
-    <div className="project-marquee @container overflow-hidden">
-      <div className="project-marquee-track flex w-max animate-[project-marquee_48s_linear_infinite] motion-reduce:animate-none">
+const ProjectMarquee = ({ projects }) => {
+  const containerRef = useRef(null);
+  const trackRef = useRef(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const track = trackRef.current;
+    if (!container || !track) return;
+
+    let frameId;
+    let scrollOffset = 0;
+    let startedAt = window.performance.now();
+
+    const updateScrollOffset = () => {
+      const section = container.closest("section");
+      const sectionRect = (section || container).getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      const start = viewportHeight * 0.9;
+      const end = viewportHeight * 0.15;
+      const progress = Math.min(
+        1,
+        Math.max(0, (start - sectionRect.top) / (sectionRect.height + start - end))
+      );
+      scrollOffset = progress * 0.5;
+    };
+
+    const animate = (now) => {
+      const distance = track.scrollWidth / 2;
+      if (!distance) {
+        frameId = window.requestAnimationFrame(animate);
+        return;
+      }
+
+      const timeProgress = (now - startedAt) / 48000;
+      const combinedProgress =
+        (timeProgress + scrollOffset) % 1;
+      track.style.transform = `translate3d(${-combinedProgress * distance}px, 0, 0)`;
+      frameId = window.requestAnimationFrame(animate);
+    };
+
+    const requestScrollUpdate = () => updateScrollOffset();
+
+    updateScrollOffset();
+    frameId = window.requestAnimationFrame(animate);
+    window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+    window.addEventListener("resize", requestScrollUpdate);
+
+    return () => {
+      window.removeEventListener("scroll", requestScrollUpdate);
+      window.removeEventListener("resize", requestScrollUpdate);
+      if (frameId !== undefined) window.cancelAnimationFrame(frameId);
+    };
+  }, [projects]);
+
+  return (
+    <div className="mx-auto max-w-6xl px-6" ref={containerRef}>
+      <div className="project-marquee @container overflow-hidden">
+        <div ref={trackRef} className="project-marquee-track flex w-max will-change-transform">
         {[false, true].map((isDuplicate) => (
           <div
             key={String(isDuplicate)}
@@ -105,9 +160,10 @@ const ProjectMarquee = ({ projects }) => (
             ))}
           </div>
         ))}
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default ProjectMarquee;

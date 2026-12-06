@@ -1,16 +1,5 @@
 @import "tailwindcss";
 
-@keyframes project-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.project-marquee:hover .project-marquee-track,
-.project-marquee:focus-within .project-marquee-track {
-  animation-play-state: paused;
-}
-
 /* Light Mode (Default) */
 :root {
   --bg-primary: #f8fafc;
