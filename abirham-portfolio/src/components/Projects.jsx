@@ -1,9 +1,20 @@
 import groceryImage from "../assets/grocery1.png";
 import portfolioImage from "../assets/portfolio.png";
 import restaurantImage from "../assets/restaurant.png";
+import ecommerceImage from "../assets/ecomerce.png";
 import ProjectMarquee from "./ProjectMarquee";
 
 const projects = [
+  {
+    title: "FOREVER Fashion E-Commerce",
+    description:
+      "A modern fashion e-commerce storefront with responsive product discovery, collection browsing, cart and account experiences, and a polished shopping interface.",
+    tech: ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS"],
+    github: null,
+    showCode: false,
+    live: "https://forever-rouge-eight.vercel.app/",
+    image: ecommerceImage,
+  },
   {
     title: "Pharmacy Management System",
     description:
