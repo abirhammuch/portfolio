@@ -73,25 +73,26 @@ const projects = [
 const Projects = () => (
   <section
     id="projects"
-    className="overflow-hidden bg-slate-50 py-20 dark:bg-slate-900/30"
+    className="relative overflow-hidden bg-[#080b1b] py-20 text-white"
   >
-    <div className="mx-auto mb-12 max-w-6xl px-6 text-center md:px-10">
-      <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-sky-500/10 px-3 py-1 text-sm text-sky-500">
-        <span className="animate-pulse">✦</span> My Work
+    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_8%_0%,rgba(124,58,237,0.22),transparent_35%),radial-gradient(ellipse_at_100%_100%,rgba(79,70,229,0.24),transparent_36%)]"></div>
+
+    <div className="relative mx-auto mb-12 max-w-6xl px-6 text-center md:px-10">
+      <div className="mb-4 inline-flex items-center rounded-full border border-violet-500/50 bg-violet-500/5 px-5 py-2 text-sm font-semibold uppercase tracking-wider text-violet-300">
+        My Projects
       </div>
 
-      <h2 className="text-3xl font-bold text-slate-900 dark:text-white md:text-4xl">
+      <h2 className="text-4xl font-bold tracking-tight text-white md:text-5xl">
         Featured{" "}
-        <span className="bg-gradient-to-r from-sky-500 to-violet-500 bg-clip-text text-transparent">
+        <span className="bg-gradient-to-r from-violet-500 via-indigo-400 to-sky-400 bg-clip-text text-transparent">
           Projects
         </span>
       </h2>
 
-      <p className="mx-auto mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
-        Web applications and solutions I've developed for real-world needs
+      <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-400 md:text-lg">
+        A showcase of my recent work, demonstrating skills in building modern,
+        scalable, and user-friendly applications.
       </p>
-
-      <div className="mx-auto mt-4 h-1 w-20 rounded-full bg-gradient-to-r from-sky-500 to-violet-500"></div>
     </div>
 
     <ProjectMarquee projects={projects} />

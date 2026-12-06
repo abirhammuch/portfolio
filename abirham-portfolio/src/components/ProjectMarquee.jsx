@@ -1,9 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FaGithub } from "react-icons/fa";
-import { FiExternalLink, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import {
+  FiChevronLeft,
+  FiChevronRight,
+  FiExternalLink,
+  FiLayers,
+  FiMove,
+  FiPause,
+  FiPlay,
+} from "react-icons/fi";
 
 const AUTO_PLAY_INTERVAL = 4000;
 const INACTIVITY_RESUME_DELAY = 5000;
+
+const setScrollPosition = (element, left) => {
+  const previousBehavior = element.style.scrollBehavior;
+  element.style.scrollBehavior = "auto";
+  element.scrollLeft = left;
+  element.style.scrollBehavior = previousBehavior;
+};
 
 const ProjectMarquee = ({ projects }) => {
   const viewportRef = useRef(null);
@@ -11,11 +26,15 @@ const ProjectMarquee = ({ projects }) => {
   const hoverRef = useRef(false);
   const focusRef = useRef(false);
   const draggingRef = useRef(false);
+  const hasDraggedRef = useRef(false);
   const manualUntilRef = useRef(0);
   const autoScrollingRef = useRef(false);
+  const autoScrollTimeoutRef = useRef();
   const dragStartRef = useRef({ x: 0, scrollLeft: 0 });
   const [dragging, setDragging] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const scheduleManualPause = useCallback(() => {
     manualUntilRef.current = Date.now() + INACTIVITY_RESUME_DELAY;
@@ -33,12 +52,11 @@ const ProjectMarquee = ({ projects }) => {
     const card = viewport?.querySelector("[data-project-card]");
     if (!viewport || !card) return 0;
 
-    const set = card.parentElement;
-    const gap = parseFloat(window.getComputedStyle(set).gap) || 0;
+    const gap = parseFloat(window.getComputedStyle(card.parentElement).gap) || 0;
     return card.getBoundingClientRect().width + gap;
   }, []);
 
-  const scrollToNext = useCallback((direction = 1) => {
+  const scrollByCard = useCallback((direction = 1) => {
     const viewport = viewportRef.current;
     const step = getCardStep();
     if (!viewport || !step) return;
@@ -49,10 +67,30 @@ const ProjectMarquee = ({ projects }) => {
       behavior: prefersReducedMotion ? "auto" : "smooth",
     });
 
-    window.setTimeout(() => {
+    window.clearTimeout(autoScrollTimeoutRef.current);
+    autoScrollTimeoutRef.current = window.setTimeout(() => {
       autoScrollingRef.current = false;
     }, prefersReducedMotion ? 50 : 700);
   }, [getCardStep, prefersReducedMotion]);
+
+  const scrollToProject = (index) => {
+    const viewport = viewportRef.current;
+    const step = getCardStep();
+    const setWidth = getSetWidth();
+    if (!viewport || !step || !setWidth) return;
+
+    scheduleManualPause();
+    autoScrollingRef.current = true;
+    viewport.scrollTo({
+      left: setWidth + step * index,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+
+    window.clearTimeout(autoScrollTimeoutRef.current);
+    autoScrollTimeoutRef.current = window.setTimeout(() => {
+      autoScrollingRef.current = false;
+    }, prefersReducedMotion ? 50 : 700);
+  };
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -69,7 +107,7 @@ const ProjectMarquee = ({ projects }) => {
 
     const initializePosition = () => {
       const setWidth = getSetWidth();
-      if (setWidth) viewport.scrollLeft = setWidth;
+      if (setWidth) setScrollPosition(viewport, setWidth);
     };
 
     initializePosition();
@@ -78,7 +116,7 @@ const ProjectMarquee = ({ projects }) => {
   }, [projects, getSetWidth]);
 
   useEffect(() => {
-    if (prefersReducedMotion) return undefined;
+    if (!autoPlay || prefersReducedMotion) return undefined;
 
     const intervalId = window.setInterval(() => {
       const canAutoPlay =
@@ -87,11 +125,11 @@ const ProjectMarquee = ({ projects }) => {
         !draggingRef.current &&
         Date.now() >= manualUntilRef.current;
 
-      if (canAutoPlay) scrollToNext(1);
+      if (canAutoPlay) scrollByCard(1);
     }, AUTO_PLAY_INTERVAL);
 
     return () => window.clearInterval(intervalId);
-  }, [prefersReducedMotion, scrollToNext]);
+  }, [autoPlay, prefersReducedMotion, scrollByCard]);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -101,13 +139,17 @@ const ProjectMarquee = ({ projects }) => {
       if (!autoScrollingRef.current) scheduleManualPause();
 
       const setWidth = getSetWidth();
-      if (!setWidth) return;
+      const step = getCardStep();
+      if (!setWidth || !step) return;
 
       if (viewport.scrollLeft <= setWidth * 0.25) {
-        viewport.scrollLeft += setWidth;
+        setScrollPosition(viewport, viewport.scrollLeft + setWidth);
       } else if (viewport.scrollLeft >= setWidth * 1.75) {
-        viewport.scrollLeft -= setWidth;
+        setScrollPosition(viewport, viewport.scrollLeft - setWidth);
       }
+
+      const currentIndex = Math.round((viewport.scrollLeft - setWidth) / step);
+      setActiveIndex((currentIndex % projects.length + projects.length) % projects.length);
     };
 
     const handleWheel = () => scheduleManualPause();
@@ -124,16 +166,17 @@ const ProjectMarquee = ({ projects }) => {
       viewport.removeEventListener("touchstart", handleTouch);
       viewport.removeEventListener("touchmove", handleTouch);
     };
-  }, [getSetWidth, scheduleManualPause]);
+  }, [getCardStep, getSetWidth, projects.length, scheduleManualPause]);
 
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return undefined;
 
     const handlePointerDown = (event) => {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
 
       draggingRef.current = true;
+      hasDraggedRef.current = false;
       setDragging(true);
       scheduleManualPause();
       dragStartRef.current = {
@@ -146,8 +189,11 @@ const ProjectMarquee = ({ projects }) => {
     const handlePointerMove = (event) => {
       if (!draggingRef.current) return;
       const delta = event.clientX - dragStartRef.current.x;
-      viewport.scrollLeft = dragStartRef.current.scrollLeft - delta;
-      scheduleManualPause();
+      if (Math.abs(delta) > 4) hasDraggedRef.current = true;
+      if (hasDraggedRef.current) {
+        viewport.scrollLeft = dragStartRef.current.scrollLeft - delta;
+        scheduleManualPause();
+      }
     };
 
     const handlePointerUp = (event) => {
@@ -157,6 +203,9 @@ const ProjectMarquee = ({ projects }) => {
       setDragging(false);
       scheduleManualPause();
       viewport.releasePointerCapture?.(event.pointerId);
+      window.setTimeout(() => {
+        hasDraggedRef.current = false;
+      }, 0);
     };
 
     viewport.addEventListener("pointerdown", handlePointerDown);
@@ -172,10 +221,7 @@ const ProjectMarquee = ({ projects }) => {
     };
   }, [scheduleManualPause]);
 
-  const handleManualNavigation = (direction) => {
-    scheduleManualPause();
-    scrollToNext(direction);
-  };
+  useEffect(() => () => window.clearTimeout(autoScrollTimeoutRef.current), []);
 
   const handleMouseEnter = () => {
     hoverRef.current = true;
@@ -197,41 +243,80 @@ const ProjectMarquee = ({ projects }) => {
     }
   };
 
+  const handleClickCapture = (event) => {
+    if (hasDraggedRef.current) {
+      event.preventDefault();
+      event.stopPropagation();
+      hasDraggedRef.current = false;
+    }
+  };
+
   return (
-    <div className="mx-auto max-w-6xl px-6">
+    <div className="relative mx-auto max-w-6xl px-6">
       <div
-        className="project-marquee relative"
+        className="project-marquee"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onFocusCapture={handleFocusCapture}
         onBlurCapture={handleBlurCapture}
       >
+        <div className="mb-6 flex justify-end">
+          <button
+            type="button"
+            aria-pressed={autoPlay && !prefersReducedMotion}
+            onClick={() => {
+              scheduleManualPause();
+              setAutoPlay((playing) => !playing);
+            }}
+            className="inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-slate-200 shadow-[0_0_24px_rgba(124,58,237,0.12)] transition hover:border-violet-400/60 hover:bg-violet-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+          >
+            {autoPlay && !prefersReducedMotion ? (
+              <FiPlay className="h-4 w-4 fill-current text-emerald-400" />
+            ) : (
+              <FiPause className="h-4 w-4 text-slate-400" />
+            )}
+            {prefersReducedMotion
+              ? "Reduced Motion"
+              : autoPlay
+                ? "Auto-Scrolling"
+                : "Auto-Scroll Paused"}
+          </button>
+        </div>
+
         <button
           type="button"
           aria-label="Previous project"
-          onClick={() => handleManualNavigation(-1)}
-          className="absolute left-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-800 shadow-lg backdrop-blur transition hover:scale-105 hover:border-sky-400 hover:text-sky-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-slate-700 dark:bg-slate-800/95 dark:text-white md:left-0"
+          onClick={() => {
+            scheduleManualPause();
+            scrollByCard(-1);
+          }}
+          className="absolute left-0 top-[48%] z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-violet-400/25 bg-[#17182f]/90 text-white shadow-[0_0_24px_rgba(124,58,237,0.18)] backdrop-blur transition hover:scale-105 hover:border-violet-400 hover:bg-violet-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 max-md:left-8 max-md:translate-x-0"
         >
-          <FiChevronLeft className="h-5 w-5" />
+          <FiChevronLeft className="h-6 w-6" />
         </button>
 
         <button
           type="button"
           aria-label="Next project"
-          onClick={() => handleManualNavigation(1)}
-          className="absolute right-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-800 shadow-lg backdrop-blur transition hover:scale-105 hover:border-sky-400 hover:text-sky-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-slate-700 dark:bg-slate-800/95 dark:text-white md:right-0"
+          onClick={() => {
+            scheduleManualPause();
+            scrollByCard(1);
+          }}
+          className="absolute right-0 top-[48%] z-20 flex h-12 w-12 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-violet-400/25 bg-[#17182f]/90 text-white shadow-[0_0_24px_rgba(124,58,237,0.18)] backdrop-blur transition hover:scale-105 hover:border-violet-400 hover:bg-violet-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 max-md:right-8 max-md:translate-x-0"
         >
-          <FiChevronRight className="h-5 w-5" />
+          <FiChevronRight className="h-6 w-6" />
         </button>
 
         <div
           ref={viewportRef}
-          className={`project-marquee-viewport overflow-x-auto overflow-y-hidden pb-4 ${
+          onClickCapture={handleClickCapture}
+          className={`project-marquee-viewport @container overflow-x-auto overflow-y-hidden pb-4 ${
             dragging ? "cursor-grabbing" : "cursor-grab"
           }`}
           aria-label="Featured projects carousel"
+          tabIndex={0}
         >
-          <div className="flex w-full">
+          <div className="flex w-max">
             {[0, 1, 2].map((setIndex) => (
               <div
                 key={setIndex}
@@ -239,15 +324,16 @@ const ProjectMarquee = ({ projects }) => {
                   setRefs.current[setIndex] = element;
                 }}
                 aria-hidden={setIndex !== 1 ? "true" : undefined}
-                className="flex min-w-full shrink-0 gap-6"
+                inert={setIndex !== 1 ? true : undefined}
+                className="flex w-max shrink-0 gap-6"
               >
                 {projects.map((project) => (
                   <article
                     data-project-card
                     key={`${setIndex}-${project.title}`}
-                    className="group w-full shrink-0 select-none overflow-hidden rounded-2xl bg-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(56,189,248,0.2)] dark:bg-slate-800/70 md:basis-[calc((100%_-_1.5rem)/2)] lg:basis-[calc((100%_-_3rem)/3)]"
+                    className="group flex w-[100cqw] shrink-0 select-none flex-col overflow-hidden rounded-[1.4rem] border border-indigo-300/15 bg-gradient-to-br from-[#17182f] to-[#111326] p-2 shadow-[0_14px_45px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/40 hover:shadow-[0_20px_50px_rgba(124,58,237,0.18)] md:w-[calc((100cqw-1.5rem)/2)] lg:w-[calc((100cqw-3rem)/3)]"
                   >
-                    <div className="relative h-44 overflow-hidden bg-gradient-to-br from-sky-500/20 to-violet-500/20">
+                    <div className="relative h-48 overflow-hidden rounded-xl bg-slate-900">
                       {project.live ? (
                         <a
                           href={project.live}
@@ -261,7 +347,7 @@ const ProjectMarquee = ({ projects }) => {
                             src={project.image}
                             alt={project.title}
                             draggable="false"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                           />
                         </a>
                       ) : (
@@ -269,78 +355,126 @@ const ProjectMarquee = ({ projects }) => {
                           src={project.image}
                           alt={project.title}
                           draggable="false"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                         />
                       )}
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-90"></div>
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101124]/50 via-transparent to-transparent"></div>
                     </div>
 
-                    <div className="p-5">
-                      <h3 className="mb-2 text-lg font-bold text-slate-900 dark:text-white">
-                        {project.live ? (
-                          <a
-                            href={project.live}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            draggable="false"
-                            className="transition-colors hover:text-sky-500"
-                          >
-                            {project.title}
-                          </a>
-                        ) : (
-                          project.title
-                        )}
-                      </h3>
-
-                      <p className="mb-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                        {project.description}
-                      </p>
-
-                      <div className="mb-5 flex flex-wrap gap-2">
-                        {project.tech.map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700 dark:bg-slate-700 dark:text-slate-300"
-                          >
-                            {tech}
-                          </span>
-                        ))}
+                    <div className="flex flex-1 flex-col p-3 sm:p-4">
+                      <div className="flex items-start gap-3">
+                        <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-400">
+                          <FiLayers className="h-6 w-6" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-lg font-bold leading-snug text-slate-100">
+                            {project.live ? (
+                              <a
+                                href={project.live}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                draggable="false"
+                                className="transition-colors hover:text-violet-300"
+                              >
+                                {project.title}
+                              </a>
+                            ) : (
+                              project.title
+                            )}
+                          </h3>
+                          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-400">
+                            {project.description}
+                          </p>
+                        </div>
                       </div>
 
-                      {(project.showCode && project.github) || project.live ? (
-                        <div className="flex gap-3">
-                          {project.showCode && project.github && (
-                            <a
-                              href={project.github}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              draggable="false"
-                              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600"
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
+                        {(project.showCode && project.github) || project.live ? (
+                          <div className="flex flex-wrap gap-2">
+                            {project.showCode && project.github && (
+                              <a
+                                href={project.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                draggable="false"
+                                className="inline-flex items-center gap-2 rounded-full border border-violet-500/70 px-4 py-2 text-sm font-semibold text-violet-300 transition hover:bg-violet-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                              >
+                                <FaGithub className="h-4 w-4" />
+                                Code
+                              </a>
+                            )}
+                            {project.live && (
+                              <a
+                                href={project.live}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                draggable="false"
+                                className="inline-flex items-center gap-2 rounded-full border border-violet-500/70 px-4 py-2 text-sm font-semibold text-violet-300 transition hover:bg-violet-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                              >
+                                View Project
+                                <FiExternalLink className="h-4 w-4" />
+                              </a>
+                            )}
+                          </div>
+                        ) : null}
+                        <div className="flex flex-wrap gap-2">
+                          {project.tech.slice(0, 3).map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded-full border border-white/5 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-slate-300"
                             >
-                              <FaGithub className="h-4 w-4" />
-                              <span>Code</span>
-                            </a>
-                          )}
-
-                          {project.live && (
-                            <a
-                              href={project.live}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              draggable="false"
-                              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-sky-500 to-violet-500 px-4 py-2 text-sm font-medium text-white transition-shadow hover:shadow-lg hover:shadow-sky-500/25"
-                            >
-                              <FiExternalLink className="h-4 w-4" />
-                              <span>Live</span>
-                            </a>
+                              {tech}
+                            </span>
+                          ))}
+                          {project.tech.length > 3 && (
+                            <span className="rounded-full border border-white/5 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-slate-400">
+                              +{project.tech.length - 3}
+                            </span>
                           )}
                         </div>
-                      ) : null}
+                      </div>
                     </div>
                   </article>
                 ))}
               </div>
             ))}
+          </div>
+        </div>
+
+        <div className="mt-5 flex items-center justify-center gap-2">
+          {projects.map((project, index) => (
+            <button
+              key={project.title}
+              type="button"
+              aria-label={`Show project ${index + 1}: ${project.title}`}
+              aria-current={activeIndex === index ? "true" : undefined}
+              onClick={() => scrollToProject(index)}
+              className={`h-3 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
+                activeIndex === index
+                  ? "w-3 bg-violet-500 shadow-[0_0_14px_rgba(139,92,246,0.8)]"
+                  : "w-3 bg-slate-700 hover:bg-slate-500"
+              }`}
+            />
+          ))}
+        </div>
+
+        <div className="mt-7 flex items-center gap-5">
+          <div
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800"
+            role="progressbar"
+            aria-label="Carousel position"
+            aria-valuemin={1}
+            aria-valuemax={projects.length}
+            aria-valuenow={activeIndex + 1}
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 transition-[width] duration-300"
+              style={{ width: `${((activeIndex + 1) / projects.length) * 100}%` }}
+            />
+          </div>
+          <div className="hidden items-center gap-3 text-sm text-slate-400 sm:flex">
+            <FiMove className="h-6 w-6" />
+            <span>Drag to explore more projects</span>
           </div>
         </div>
       </div>

@@ -69,7 +69,7 @@ section {
   scrollbar-width: none;
   scroll-behavior: smooth;
   overscroll-behavior-inline: contain;
-  touch-action: pan-x;
+  touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
   scrollbar-color: transparent transparent;
 }
