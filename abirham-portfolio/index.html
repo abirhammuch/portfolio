@@ -7,21 +7,16 @@
     <title>Abirham's Portfolio</title>
     <script>
       (() => {
-        let theme;
+        let theme = "dark";
 
         try {
           const savedTheme = localStorage.getItem("theme");
           if (savedTheme === "light" || savedTheme === "dark") {
             theme = savedTheme;
           }
-          
         } catch {
-          // Use the system preference when browser storage is unavailable.
+          // Keep the dark default when browser storage is unavailable.
         }
-
-        theme ??= window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
 
         document.documentElement.classList.toggle("dark", theme === "dark");
         document.documentElement.dataset.theme = theme;
