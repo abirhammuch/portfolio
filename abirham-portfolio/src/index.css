@@ -1,50 +1,39 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* Light Mode (Default) */
 :root {
-  --bg-primary: #f8fafc;
+  color-scheme: light;
+  --bg-primary: #f6f8fc;
   --bg-secondary: #ffffff;
   --bg-header: rgba(255, 255, 255, 0.95);
   --bg-card: #ffffff;
-  --bg-mobile-menu: #ffffff;
-  
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
-  
   --border-light: #e2e8f0;
-  --btn-primary: #3b82f6;
-  --btn-primary-hover: #2563eb;
 }
 
-/* Dark Mode */
-.dark {
-  --bg-primary: #0f172a;
-  --bg-secondary: #1e293b;
-  --bg-header: rgba(15, 23, 42, 0.95);
-  --bg-card: #1e293b;
-  --bg-mobile-menu: #0f172a;
-  
+html.dark {
+  color-scheme: dark;
+  --bg-primary: #080f1c;
+  --bg-secondary: #111c2c;
+  --bg-header: rgba(8, 15, 28, 0.95);
+  --bg-card: #111c2c;
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
-  
   --border-light: #334155;
-  --btn-primary: #3b82f6;
-  --btn-primary-hover: #60a5fa;
 }
 
-/* Apply theme colors to body */
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
   min-height: 100vh;
   margin-top: 70px;
   font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-/* Hero pattern */
 .bg-hero-pattern {
   background-image: radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), transparent 20%),
     radial-gradient(circle at top right, rgba(168, 85, 247, 0.06), transparent 18%),
@@ -119,7 +108,12 @@ section {
   }
 }
 
-/* Smooth transitions */
-* {
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    transition: none;
+  }
 }

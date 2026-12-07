@@ -146,7 +146,7 @@ const Hero = () => {
 
             <div className="absolute inset-[-4px] rounded-full bg-gradient-to-r from-sky-500 via-violet-500 to-fuchsia-500 animate-spin-slow opacity-40 blur-sm"></div>
 
-            <div className="relative flex h-28 w-28 overflow-hidden rounded-full border border-slate-700/80 shadow-[0_0_60px_rgba(59,130,246,0.3)] transition duration-500 group-hover:scale-110 group-hover:rotate-3">
+            <div className="relative flex h-28 w-28 overflow-hidden rounded-full border border-slate-300/80 shadow-[0_0_60px_rgba(59,130,246,0.2)] transition duration-500 group-hover:scale-110 group-hover:rotate-3 dark:border-slate-700/80 dark:shadow-[0_0_60px_rgba(59,130,246,0.3)]">
               <img
                 src="/profile.png"
                 alt="Abirham"
@@ -157,7 +157,7 @@ const Hero = () => {
 
           {/* Text */}
           <div className="space-y-5">
-            <div className="text-sm uppercase tracking-[0.35em] text-sky-300/80 min-h-[28px]">
+            <div className="text-sm uppercase tracking-[0.35em] text-sky-700/90 min-h-[28px] dark:text-sky-300/80">
               <span className="inline-flex items-center gap-1">
                 <span className="animate-pulse">✦</span>
                 {text}
@@ -165,23 +165,23 @@ const Hero = () => {
               </span>
             </div>
 
-            <h1 className="text-5xl font-extrabold tracking-tight text-white sm:text-6xl md:text-7xl">
+            <h1 className="text-5xl font-extrabold tracking-tight text-slate-950 sm:text-6xl md:text-7xl dark:text-white">
               Web{" "}
               <span className="bg-gradient-to-r from-sky-400 via-violet-400 to-fuchsia-500 bg-clip-text text-transparent animate-gradient">
                 Developer
               </span>
             </h1>
 
-            <p className="mx-auto max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+            <p className="mx-auto max-w-2xl text-base leading-8 text-slate-700 sm:text-lg dark:text-slate-300">
               I’m Abirham, a full-stack developer focused on building scalable and user-friendly web applications. 
               I enjoy turning ideas into real-world solutions using modern technologies.
             </p>
 
-            <p className="text-sm text-sky-400/80">
+            <p className="text-sm text-sky-700 dark:text-sky-400/80">
               React • Node.js • Express • MongoDB • Tailwind CSS
             </p>
 
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Built a full-stack e-commerce web app with authentication and payment simulation.
             </p>
           </div>
@@ -197,7 +197,7 @@ const Hero = () => {
 
             <button
               onClick={() => scrollToSection("contact")}
-              className="rounded-full border border-slate-700 px-8 py-3 text-sm font-semibold text-slate-200 transition hover:scale-105 hover:bg-slate-800"
+              className="rounded-full border border-slate-300 bg-white/70 px-8 py-3 text-sm font-semibold text-slate-700 transition hover:scale-105 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Contact Me
             </button>
@@ -205,19 +205,19 @@ const Hero = () => {
             <a
               href="/Abirham_Muche_CV.pdf"
               download
-              className="rounded-full border border-sky-500 px-8 py-3 text-sm font-semibold text-sky-300 transition hover:scale-105 hover:bg-sky-500/10"
+              className="rounded-full border border-sky-500 px-8 py-3 text-sm font-semibold text-sky-700 transition hover:scale-105 hover:bg-sky-500/10 dark:text-sky-300"
             >
               Download CV
             </a>
           </div>
 
           {/* 🫧 FLOATING SOCIAL ICONS */}
-          <div className="flex items-center gap-6 text-slate-400 mt-2">
+          <div className="mt-2 flex items-center gap-6 text-slate-500 dark:text-slate-400">
             <a
               href="https://github.com/abirhammuch"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-700 bg-slate-900/70 text-xl transition hover:scale-125 hover:-translate-y-1 hover:text-white hover:shadow-lg animate-float"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 bg-white/80 text-xl transition hover:scale-125 hover:-translate-y-1 hover:bg-slate-800 hover:text-white hover:shadow-lg animate-float dark:border-slate-700 dark:bg-slate-900/70"
               style={{ animationDelay: "0s" }}
             >
               <FaGithub />
@@ -227,7 +227,7 @@ const Hero = () => {
               href="https://et.linkedin.com/in/abirham-muche-4aa7a6320"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-700 bg-slate-900/70 text-xl transition hover:scale-125 hover:-translate-y-1 hover:text-white hover:shadow-lg animate-float"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 bg-white/80 text-xl transition hover:scale-125 hover:-translate-y-1 hover:bg-slate-800 hover:text-white hover:shadow-lg animate-float dark:border-slate-700 dark:bg-slate-900/70"
               style={{ animationDelay: "0.5s" }}
             >
               <FaLinkedin />
@@ -235,7 +235,7 @@ const Hero = () => {
 
             <a
               href="mailto:abirhammuch526@gmail.com"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-700 bg-slate-900/70 text-xl transition hover:scale-125 hover:-translate-y-1 hover:text-white hover:shadow-lg animate-float"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 bg-white/80 text-xl transition hover:scale-125 hover:-translate-y-1 hover:bg-slate-800 hover:text-white hover:shadow-lg animate-float dark:border-slate-700 dark:bg-slate-900/70"
               style={{ animationDelay: "1s" }}
             >
               <FaEnvelope />

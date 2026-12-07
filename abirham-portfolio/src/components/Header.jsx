@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Menu, X, Sun, Moon } from "lucide-react";
-import { useTheme } from "../context/ThemeContext";
+import { Menu, X } from "lucide-react";
+import ThemeToggle from "./ThemeToggle";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [underlineStyle, setUnderlineStyle] = useState({ width: 0, left: 0 });
-
-  const { theme, toggleTheme } = useTheme();
 
   const navItems = [
     { name: "Home", id: "home" },
@@ -128,25 +126,12 @@ const Header = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Theme Toggle Button */}
-
-            {/* 
-             <button
-              type="button"
-              onClick={toggleTheme}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition-all duration-200 hover:border-blue-500 hover:text-blue-600 cursor-pointer"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-5 w-5" />
-              ) : (
-                <Moon className="h-5 w-5" />
-              )}
-            </button>
-             */}
-
+            <ThemeToggle />
             <button
+              type="button"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
+              aria-expanded={isMenuOpen}
+              aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               className="md:hidden flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 transition hover:border-blue-500 hover:text-blue-600 cursor-pointer"
             >
               {isMenuOpen ? (
@@ -171,7 +156,9 @@ const Header = () => {
                 Menu
               </span>
               <button
+                type="button"
                 onClick={() => setIsMenuOpen(false)}
+                aria-label="Close navigation menu"
                 className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <X className="w-6 h-6 text-slate-700 dark:text-slate-300" />

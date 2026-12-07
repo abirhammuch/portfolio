@@ -270,12 +270,12 @@ const ProjectMarquee = ({ projects }) => {
               scheduleManualPause();
               setAutoPlay((playing) => !playing);
             }}
-            className="inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-slate-200 shadow-[0_0_24px_rgba(124,58,237,0.12)] transition hover:border-violet-400/60 hover:bg-violet-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+            className="inline-flex items-center gap-2 rounded-full border border-violet-300/40 bg-white/75 px-5 py-3 text-sm font-semibold text-slate-700 shadow-[0_0_24px_rgba(124,58,237,0.08)] transition hover:border-violet-400/60 hover:bg-violet-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 dark:border-violet-300/25 dark:bg-white/[0.04] dark:text-slate-200 dark:shadow-[0_0_24px_rgba(124,58,237,0.12)]"
           >
             {autoPlay && !prefersReducedMotion ? (
               <FiPlay className="h-4 w-4 fill-current text-emerald-400" />
             ) : (
-              <FiPause className="h-4 w-4 text-slate-400" />
+              <FiPause className="h-4 w-4 text-slate-500 dark:text-slate-400" />
             )}
             {prefersReducedMotion
               ? "Reduced Motion"
@@ -292,7 +292,7 @@ const ProjectMarquee = ({ projects }) => {
             scheduleManualPause();
             scrollByCard(-1);
           }}
-          className="absolute left-0 top-[48%] z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-violet-400/25 bg-[#17182f]/90 text-white shadow-[0_0_24px_rgba(124,58,237,0.18)] backdrop-blur transition hover:scale-105 hover:border-violet-400 hover:bg-violet-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 max-md:left-8 max-md:translate-x-0"
+          className="absolute left-0 top-[48%] z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-violet-300/40 bg-white/90 text-slate-800 shadow-[0_0_24px_rgba(124,58,237,0.12)] backdrop-blur transition hover:scale-105 hover:border-violet-400 hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 dark:border-violet-400/25 dark:bg-[#17182f]/90 dark:text-white dark:shadow-[0_0_24px_rgba(124,58,237,0.18)] dark:hover:bg-violet-500/20 max-md:left-8 max-md:translate-x-0"
         >
           <FiChevronLeft className="h-6 w-6" />
         </button>
@@ -304,7 +304,7 @@ const ProjectMarquee = ({ projects }) => {
             scheduleManualPause();
             scrollByCard(1);
           }}
-          className="absolute right-0 top-[48%] z-20 flex h-12 w-12 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-violet-400/25 bg-[#17182f]/90 text-white shadow-[0_0_24px_rgba(124,58,237,0.18)] backdrop-blur transition hover:scale-105 hover:border-violet-400 hover:bg-violet-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 max-md:right-8 max-md:translate-x-0"
+          className="absolute right-0 top-[48%] z-20 flex h-12 w-12 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-violet-300/40 bg-white/90 text-slate-800 shadow-[0_0_24px_rgba(124,58,237,0.12)] backdrop-blur transition hover:scale-105 hover:border-violet-400 hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 dark:border-violet-400/25 dark:bg-[#17182f]/90 dark:text-white dark:shadow-[0_0_24px_rgba(124,58,237,0.18)] dark:hover:bg-violet-500/20 max-md:right-8 max-md:translate-x-0"
         >
           <FiChevronRight className="h-6 w-6" />
         </button>
@@ -335,9 +335,9 @@ const ProjectMarquee = ({ projects }) => {
                   <article
                     data-project-card
                     key={`${setIndex}-${project.id}`}
-                    className="group flex w-[100cqw] shrink-0 select-none flex-col overflow-hidden rounded-[1.4rem] border border-indigo-300/15 bg-gradient-to-br from-[#17182f] to-[#111326] p-2 shadow-[0_14px_45px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/40 hover:shadow-[0_20px_50px_rgba(124,58,237,0.18)] md:w-[calc((100cqw-1.5rem)/2)] lg:w-[calc((100cqw-3rem)/3)]"
+                    className="group flex w-[100cqw] shrink-0 select-none flex-col overflow-hidden rounded-[1.4rem] border border-indigo-200/80 bg-gradient-to-br from-white to-slate-50 p-2 shadow-[0_14px_45px_rgba(15,23,42,0.10)] transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/50 hover:shadow-[0_20px_50px_rgba(124,58,237,0.14)] dark:border-indigo-300/15 dark:from-[#17182f] dark:to-[#111326] dark:shadow-[0_14px_45px_rgba(0,0,0,0.2)] dark:hover:border-violet-400/40 dark:hover:shadow-[0_20px_50px_rgba(124,58,237,0.18)] md:w-[calc((100cqw-1.5rem)/2)] lg:w-[calc((100cqw-3rem)/3)]"
                   >
-                    <div className="relative h-48 overflow-hidden rounded-xl bg-slate-900">
+                    <div className="relative h-48 overflow-hidden rounded-xl bg-slate-200 dark:bg-slate-900">
                       {project.liveUrl ? (
                         <a
                           href={project.liveUrl}
@@ -362,7 +362,7 @@ const ProjectMarquee = ({ projects }) => {
                           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                         />
                       )}
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101124]/50 via-transparent to-transparent"></div>
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white/25 via-transparent to-transparent dark:from-[#101124]/50"></div>
                     </div>
 
                     <div className="flex flex-1 flex-col p-3 sm:p-4">
@@ -371,7 +371,7 @@ const ProjectMarquee = ({ projects }) => {
                           <FiLayers className="h-6 w-6" />
                         </span>
                         <div className="min-w-0">
-                          <h3 className="text-lg font-bold leading-snug text-slate-100">
+                          <h3 className="text-lg font-bold leading-snug text-slate-900 dark:text-slate-100">
                             {project.liveUrl ? (
                               <a
                                 href={project.liveUrl}
@@ -386,7 +386,7 @@ const ProjectMarquee = ({ projects }) => {
                               project.title
                             )}
                           </h3>
-                          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-400">
+                          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                             {project.shortDescription}
                           </p>
                         </div>
@@ -397,13 +397,13 @@ const ProjectMarquee = ({ projects }) => {
                           {project.technologies.slice(0, 3).map((tech) => (
                             <span
                               key={tech}
-                              className="rounded-full border border-white/5 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-slate-300"
+                              className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 dark:border-white/5 dark:bg-white/[0.06] dark:text-slate-300"
                             >
                               {tech}
                             </span>
                           ))}
                           {project.technologies.length > 3 && (
-                            <span className="rounded-full border border-white/5 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-slate-400">
+                            <span                             className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:border-white/5 dark:bg-white/[0.06] dark:text-slate-400">
                               +{project.technologies.length - 3}
                             </span>
                           )}
@@ -412,7 +412,7 @@ const ProjectMarquee = ({ projects }) => {
                           type="button"
                           draggable="false"
                           onClick={() => setSelectedProject(project)}
-                          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-300/25 bg-gradient-to-r from-violet-500/10 to-indigo-500/10 px-4 py-2.5 text-sm font-semibold text-violet-100 transition hover:border-violet-300/55 hover:from-violet-500/20 hover:to-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-300/40 bg-gradient-to-r from-violet-500/10 to-indigo-500/10 px-4 py-2.5 text-sm font-semibold text-violet-800 transition hover:border-violet-300/70 hover:from-violet-500/20 hover:to-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 dark:border-violet-300/25 dark:text-violet-100 dark:hover:border-violet-300/55"
                         >
                           View Details
                           <FiChevronRight
@@ -440,7 +440,7 @@ const ProjectMarquee = ({ projects }) => {
               className={`h-3 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
                 activeIndex === index
                   ? "w-3 bg-violet-500 shadow-[0_0_14px_rgba(139,92,246,0.8)]"
-                  : "w-3 bg-slate-700 hover:bg-slate-500"
+                  : "w-3 bg-slate-300 hover:bg-slate-500 dark:bg-slate-700 dark:hover:bg-slate-500"
               }`}
             />
           ))}
@@ -448,7 +448,7 @@ const ProjectMarquee = ({ projects }) => {
 
         <div className="mt-7 flex items-center gap-5">
           <div
-            className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800"
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
             role="progressbar"
             aria-label="Carousel position"
             aria-valuemin={1}
@@ -460,7 +460,7 @@ const ProjectMarquee = ({ projects }) => {
               style={{ width: `${((activeIndex + 1) / projects.length) * 100}%` }}
             />
           </div>
-          <div className="hidden items-center gap-3 text-sm text-slate-400 sm:flex">
+          <div className="hidden items-center gap-3 text-sm text-slate-600 dark:text-slate-400 sm:flex">
             <FiMove className="h-6 w-6" />
             <span>Drag to explore more projects</span>
           </div>

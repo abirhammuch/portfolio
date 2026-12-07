@@ -54,7 +54,7 @@ const Experience = () => {
                 )}
               </div>
               <div className="flex-1 pb-8">
-                <div className="bg-white dark:bg-slate-800/50 rounded-2xl p-6 shadow-lg">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-700 dark:bg-slate-800/50">
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white">
                     {exp.title}
                   </h3>

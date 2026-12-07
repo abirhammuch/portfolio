@@ -68,7 +68,7 @@ const About = () => {
             className={`bg-slate-100 dark:bg-slate-800/50 rounded-2xl p-6 backdrop-blur-sm
             transition-all duration-500 ${itemClass("300ms")}`}
           >
-            <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+            <h3 className="mb-6 flex items-center gap-2 text-xl font-bold text-slate-900 dark:text-white">
               <span className="text-sky-500">✦</span> Quick Facts
             </h3>
 
